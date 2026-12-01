@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        environment: ${{ github.event_name == 'workflow_dispatch' && fromJson(format('["{0}"]', inputs.environment)) || fromJson('["Dev","Staging","Production"]') }}
+        environment: ${{ github.event_name == 'workflow_dispatch' && fromJson(format('["{0}"]', inputs.environment)) || fromJson('["Dev","Staging","Prod"]') }}
 
     env:
       AWS_DEFAULT_REGION: "eu-west-1"
@@ -66,7 +66,7 @@ jobs:
           case "${{ matrix.environment }}" in
             Dev) echo "ENV_DIR=Environments/Dev" >> $GITHUB_ENV ;;
             Staging) echo "ENV_DIR=Environments/Staging" >> $GITHUB_ENV ;;
-            Production) echo "ENV_DIR=Environments/Production" >> $GITHUB_ENV ;;
+            Production) echo "ENV_DIR=Environments/Prod" >> $GITHUB_ENV ;;
           esac
 
       - name: Start AWS Floci Emulator
