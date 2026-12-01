@@ -78,7 +78,7 @@ provider "kubernetes" {
 }
 
 provider "helm" {
-  alias                  = "west2"
+  alias = "west2"
   kubernetes {
     host                   = module.dev_infrastructure.eks_cluster_endpoint[var.regions[1]]
     cluster_ca_certificate = base64decode(module.dev_infrastructure.eks_cluster_certificate_authority_data[var.regions[1]])

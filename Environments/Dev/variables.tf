@@ -101,11 +101,13 @@ variable "iam_endpoint" {
 
 variable "eks_endpoint" {
   type        = string
+  default     = "http://localhost:4566"
   description = "EKS endpoint at prod"
 }
 
 variable "kms_endpoint" {
   type        = string
+  default     = "http://localhost:4566"
   description = "KMS endpoint at prod"
 }
 
