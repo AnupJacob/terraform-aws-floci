@@ -5,7 +5,7 @@ on:
     paths:
       - "**.tf"
       - "**.tfvars"
-      - ".github/workflows/architecture-aws.yaml"
+      - ".github/workflows/architecture.yaml"
   push:
     branches:
       - main
