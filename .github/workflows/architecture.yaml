@@ -1,0 +1,278 @@
+name: Terraform Architecture Diagram (AWS + Floci)
+
+on:
+  pull_request:
+    paths:
+      - "**.tf"
+      - "**.tfvars"
+      - ".github/workflows/architecture-aws.yaml"
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Select the environment:"
+        type: choice
+        required: true
+        default: "Dev"
+        options:
+          - Dev
+          - Staging
+          - Production
+
+permissions:
+  contents: read
+
+jobs:
+  diagram:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: ${{ github.event_name == 'workflow_dispatch' && fromJson(format('["{0}"]', inputs.environment)) || fromJson('["Dev","Staging","Production"]') }}
+
+    env:
+      AWS_DEFAULT_REGION: "eu-west-1"
+      AWS_ACCESS_KEY_ID: "test"
+      AWS_SECRET_ACCESS_KEY: "test"
+      AWS_ENDPOINT_URL: "http://localhost:4566"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: Install Floci CLI and Graphviz
+        run: |
+          curl -fsSL https://floci.io/install.sh | sh
+          sudo apt-get update && sudo apt-get install -y graphviz
+
+      - name: Set Environment Directory (${{ matrix.environment }})
+        run: |
+          case "${{ matrix.environment }}" in
+            Dev) echo "ENV_DIR=Environment/Dev" >> $GITHUB_ENV ;;
+            Staging) echo "ENV_DIR=Environment/Staging" >> $GITHUB_ENV ;;
+            Production) echo "ENV_DIR=Environment/Production" >> $GITHUB_ENV ;;
+          esac
+
+      - name: Start AWS Floci Emulator
+        run: |
+          floci start
+          sleep 2
+          eval "$(floci env)"
+          env | grep -E '^AWS_' || true
+
+      - name: Remove HCP Terraform Cloud Block for Local Execution
+        run: |
+          python3 - << 'EOF'
+          import pathlib, re
+          for tf_file in pathlib.Path(".").rglob("*.tf"):
+              text = tf_file.read_text(encoding="utf-8")
+              cleaned = re.sub(r'cloud\s*\{(?:[^{}]|\{[^{}]*\})*\}', '', text, flags=re.DOTALL)
+              if cleaned != text:
+                  tf_file.write_text(cleaned, encoding="utf-8")
+          EOF
+
+      - name: Terraform Init (Local State + Floci)
+        working-directory: ${{ env.ENV_DIR }}
+        run: terraform init -input=false
+
+      - name: Run Terraform Plan to Output File (${{ matrix.environment }})
+        working-directory: ${{ env.ENV_DIR }}
+        run: |
+          PLAN_BIN="tfplan-${{ matrix.environment }}.binary"
+          PLAN_JSON="tfplan-${{ matrix.environment }}.json"
+          GRAPH_DOT="graph-${{ matrix.environment }}.dot"
+
+          terraform plan -input=false -out="$PLAN_BIN"
+          terraform show -json "$PLAN_BIN" > "$PLAN_JSON"
+          terraform graph -type=plan > "$GRAPH_DOT"
+
+      - name: Render Architecture Diagram (${{ matrix.environment }})
+        working-directory: ${{ env.ENV_DIR }}
+        run: |
+          PLAN_JSON="tfplan-${{ matrix.environment }}.json"
+          GRAPH_DOT="graph-${{ matrix.environment }}.dot"
+          OUT_DOT="architecture-${{ matrix.environment }}-clean.dot"
+
+          test -s "$PLAN_JSON"
+          test -s "$GRAPH_DOT"
+
+          python3 - "$PLAN_JSON" "$GRAPH_DOT" "$OUT_DOT" "${{ matrix.environment }}" <<'EOF'
+          import json
+          import re
+          import sys
+
+          plan_path, graph_path, dot_path, env_name = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+
+          with open(plan_path, "r", encoding="utf-8") as f:
+              data = json.load(f)
+
+          def norm_key(addr: str, r_type: str = "", r_name: str = "") -> str:
+              s = (addr or "").strip().strip('"')
+              s = re.sub(r'^\[root\]\s*', '', s)
+              s = re.sub(r'\s*\((expand|close|destroy|provision)\)\s*$', '', s)
+              s = re.sub(r'^(module\.[^.\s\[]+(\[[^\]]*\])?\.)+', '', s)
+              return s or f"{r_type}.{r_name}"
+
+          seen_keys = set()
+          items = []
+
+          def add_item(addr, r_type, r_name):
+              if not r_type:
+                  return
+              k = norm_key(addr, r_type, r_name)
+              if k in seen_keys:
+                  return
+              seen_keys.add(k)
+              items.append((k, r_type, r_name))
+
+          def walk_module(mod):
+              if not mod:
+                  return
+              for r in mod.get("resources", []) or []:
+                  add_item(r.get("address", ""), r.get("type", ""), r.get("name", ""))
+              for cm in mod.get("child_modules", []) or []:
+                  walk_module(cm)
+
+          planned = (data.get("planned_values") or {}).get("root_module")
+          if planned:
+              walk_module(planned)
+          for rc in data.get("resource_changes", []) or []:
+              add_item(rc.get("address", ""), rc.get("type", ""), rc.get("name", ""))
+
+          SPEC = {
+              "aws_vpc": ("tier_net", "Networking & VPC", "VPC", "#EBF8FF", "#2B6CB0"),
+              "aws_subnet": ("tier_net", "Networking & VPC", "Subnet", "#EBF8FF", "#3182CE"),
+              "aws_security_group": ("tier_net", "Networking & VPC", "Security Group", "#EBF8FF", "#3182CE"),
+              "aws_nat_gateway": ("tier_net", "Networking & VPC", "NAT Gateway", "#EBF8FF", "#3182CE"),
+              "aws_internet_gateway": ("tier_net", "Networking & VPC", "Internet Gateway", "#EBF8FF", "#3182CE"),
+              "aws_lb": ("tier_net", "Networking & VPC", "Load Balancer", "#EBF8FF", "#2B6CB0"),
+              "aws_alb": ("tier_net", "Networking & VPC", "ALB", "#EBF8FF", "#2B6CB0"),
+              "aws_api_gateway_rest_api": ("tier_net", "Networking & VPC", "API Gateway", "#EBF8FF", "#2B6CB0"),
+              "aws_apigatewayv2_api": ("tier_net", "Networking & VPC", "HTTP API", "#EBF8FF", "#2B6CB0"),
+              "aws_eks_cluster": ("tier_compute", "Compute & Containers", "EKS Cluster", "#E6FFFA", "#2C7A7B"),
+              "aws_eks_node_group": ("tier_compute", "Compute & Containers", "EKS Node Group", "#E6FFFA", "#2C7A7B"),
+              "aws_ecs_cluster": ("tier_compute", "Compute & Containers", "ECS Cluster", "#E6FFFA", "#2C7A7B"),
+              "aws_ecs_service": ("tier_compute", "Compute & Containers", "ECS Service", "#E6FFFA", "#2C7A7B"),
+              "aws_instance": ("tier_compute", "Compute & Containers", "EC2 Instance", "#FFFBEB", "#DD6B20"),
+              "aws_lambda_function": ("tier_app", "Serverless & Messaging", "Lambda", "#FFFBEB", "#D69E2E"),
+              "aws_sqs_queue": ("tier_app", "Serverless & Messaging", "SQS Queue", "#FFF5F7", "#D53F8C"),
+              "aws_sns_topic": ("tier_app", "Serverless & Messaging", "SNS Topic", "#FFF5F7", "#D53F8C"),
+              "aws_db_instance": ("tier_data", "Data & Storage", "RDS Instance", "#FAF5FF", "#6B46C1"),
+              "aws_rds_cluster": ("tier_data", "Data & Storage", "Aurora Cluster", "#FAF5FF", "#6B46C1"),
+              "aws_dynamodb_table": ("tier_data", "Data & Storage", "DynamoDB", "#EBF8FF", "#2B6CB0"),
+              "aws_elasticache_cluster": ("tier_data", "Data & Storage", "ElastiCache", "#FAF5FF", "#6B46C1"),
+              "aws_elasticache_replication_group": ("tier_data", "Data & Storage", "ElastiCache", "#FAF5FF", "#6B46C1"),
+              "aws_s3_bucket": ("tier_data", "Data & Storage", "S3 Bucket", "#F0FFF4", "#2F855A"),
+              "aws_kms_key": ("tier_sec", "Security & Keys", "KMS Key", "#FFF5F5", "#C53030"),
+              "aws_secretsmanager_secret": ("tier_sec", "Security & Keys", "Secrets Manager", "#FFF5F5", "#C53030"),
+          }
+
+          def safe_id(s: str) -> str:
+              return "n_" + re.sub(r"[^A-Za-z0-9_]", "_", s)
+
+          key_to_nid = {}
+          alias_to_nid = {}
+          clusters = {}
+
+          for k, r_type, r_name in items:
+              if r_type not in SPEC:
+                  continue
+
+              tier_key, tier_title, short_lbl, fill, border = SPEC[r_type]
+              nid = safe_id(k)
+              key_to_nid[k] = nid
+              base_k = re.sub(r'\[[^\]]*\]$', '', k)
+              alias_to_nid.setdefault(base_k, nid)
+
+              suffix = f" ({r_name})" if r_name and r_name not in ("main", "this", "default") else ""
+              label_text = f"{short_lbl}{suffix}"
+              clusters.setdefault(tier_key, (tier_title, border, []))
+              clusters[tier_key][2].append((nid, label_text, fill, border))
+
+          def resolve_nid(raw_token: str):
+              k = norm_key(raw_token)
+              if k in key_to_nid:
+                  return key_to_nid[k]
+              base_k = re.sub(r'\[[^\]]*\]$', '', k)
+              return alias_to_nid.get(base_k)
+
+          real_edges = set()
+          noise_re = re.compile(r'^(var\.|local\.|output\.|provider\[|root$)')
+          dot_edge_lines = 0
+          with open(graph_path, "r", encoding="utf-8") as gf:
+              for gline in gf:
+                  m = re.match(r'^\s*("[^"]+"|\S+)\s*->\s*("[^"]+"|\S+)', gline)
+                  if not m:
+                      continue
+                  dot_edge_lines += 1
+                  u_raw, v_raw = m.group(1), m.group(2)
+                  if noise_re.match(norm_key(u_raw)) or noise_re.match(norm_key(v_raw)):
+                      continue
+                  u_nid = resolve_nid(u_raw)
+                  v_nid = resolve_nid(v_raw)
+                  if u_nid and v_nid and u_nid != v_nid:
+                      real_edges.add((u_nid, v_nid))
+
+          lines = [
+              "digraph AwsArchitecture {",
+              '  graph [rankdir=LR, splines=true, nodesep=0.35, ranksep=1.1, dpi=180, bgcolor="#F8FAFC", pad="0.35", fontname="Helvetica"];',
+              '  node [shape=box, style="rounded,filled", penwidth=1.2, fontname="Helvetica", fontsize=10, margin="0.14,0.08"];',
+              '  edge [color="#4A5568", penwidth=1.0, arrowsize=0.75];',
+          ]
+
+          tier_order = ["tier_net", "tier_compute", "tier_app", "tier_data", "tier_sec"]
+          for idx, t_key in enumerate(tier_order):
+              if t_key not in clusters:
+                  continue
+              t_title, t_border, n_list = clusters[t_key]
+              lines.append(f'  subgraph cluster_{idx} {{')
+              lines.append(f'    label="{t_title}";')
+              lines.append('    style="rounded,dashed";')
+              lines.append(f'    color="{t_border}";')
+              lines.append('    bgcolor="#FFFFFF";')
+              lines.append('    fontsize=11;')
+              for nid, lbl, fill, border in n_list:
+                  safe_lbl = lbl.replace('"', '\\"')
+                  lines.append(
+                      f'    "{nid}" [label="{safe_lbl}", fillcolor="{fill}", color="{border}"];'
+                  )
+              lines.append("  }")
+
+          for src_id, dst_id in sorted(real_edges):
+              lines.append(f'  "{src_id}" -> "{dst_id}";')
+
+          lines.append("}")
+
+          with open(dot_path, "w", encoding="utf-8") as f:
+              f.write("\n".join(lines) + "\n")
+
+          print(f"Rendered nodes: {len(key_to_nid)} | Matched edges: {len(real_edges)} for {env_name}")
+          EOF
+
+          dot -Tpng "$OUT_DOT" -o "architecture-${{ matrix.environment }}.png"
+          dot -Tsvg "$OUT_DOT" -o "architecture-${{ matrix.environment }}.svg"
+          ls -lh "architecture-${{ matrix.environment }}.png" "architecture-${{ matrix.environment }}.svg"
+
+      - name: Upload Diagram Artifact (${{ matrix.environment }})
+        id: upload_diagram
+        uses: actions/upload-artifact@v4
+        with:
+          name: terraform-architecture-diagram-aws-${{ matrix.environment }}
+          path: |
+            ${{ env.ENV_DIR }}/architecture-${{ matrix.environment }}.png
+            ${{ env.ENV_DIR }}/architecture-${{ matrix.environment }}.svg
+
+      - name: Output Downloadable Diagram Link (${{ matrix.environment }})
+        run: |
+          echo "[${{ matrix.environment }}] Download diagram artifact: ${{ steps.upload_diagram.outputs.artifact-url }}"
+          {
+            echo "### Environment: \`${{ matrix.environment }}\`"
+            echo "- [Download terraform-architecture-diagram-aws-${{ matrix.environment }} ZIP](${{ steps.upload_diagram.outputs.artifact-url }})"
+          } >> $GITHUB_STEP_SUMMARY
