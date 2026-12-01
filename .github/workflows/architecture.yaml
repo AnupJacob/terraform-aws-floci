@@ -66,7 +66,7 @@ jobs:
           case "${{ matrix.environment }}" in
             Dev) echo "ENV_DIR=Environments/Dev" >> $GITHUB_ENV ;;
             Staging) echo "ENV_DIR=Environments/Staging" >> $GITHUB_ENV ;;
-            Production) echo "ENV_DIR=Environments/Prod" >> $GITHUB_ENV ;;
+            Prod) echo "ENV_DIR=Environments/Prod" >> $GITHUB_ENV ;;
           esac
 
       - name: Start AWS Floci Emulator
