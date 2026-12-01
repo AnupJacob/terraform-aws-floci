@@ -4,7 +4,7 @@
 
 # Secret file
 *.txt
-*.tfvars
+secrets.tfvars
 
 #Output state file for checks
 *outputstate.output
