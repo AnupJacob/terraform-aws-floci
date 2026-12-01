@@ -28,26 +28,31 @@ variable "secret_key" {
 
 variable "s3_endpoint" {
   type        = string
+  default     = "http://localhost:4566"
   description = "S3 endpoint url"
 }
 
 variable "dynamodb_endpoint" {
   type        = string
+  default     = "http://localhost:4566"
   description = "DynamoDB endpoint url"
 }
 
 variable "rds_endpoint" {
   type        = string
+  default     = "http://localhost:4566"
   description = "RDS endpoint url"
 }
 
 variable "ec2_endpoint" {
   type        = string
+  default     = "http://localhost:4566"
   description = "EC2 endpoint url"
 }
 
 variable "ecr_endpoint" {
   type        = string
+  default     = "http://localhost:4566"
   description = "ECR endpoint url"
 }
 
@@ -91,21 +96,25 @@ variable "eks_environment_short" {
 
 variable "sts_endpoint" {
   type        = string
+  default     = "http://localhost:4566"
   description = "STS endpoint for prod"
 }
 
 variable "iam_endpoint" {
   type        = string
+  default     = "http://localhost:4566"
   description = "IAM endpoint for roles at prod"
 }
 
 variable "eks_endpoint" {
   type        = string
+  default     = "http://localhost:4566"
   description = "EKS endpoint at prod"
 }
 
 variable "kms_endpoint" {
   type        = string
+  default     = "http://localhost:4566"
   description = "KMS endpoint at prod"
 }
 

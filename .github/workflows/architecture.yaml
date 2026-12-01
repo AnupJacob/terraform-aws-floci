@@ -47,17 +47,6 @@ jobs:
       TF_VAR_master_user: ${{ secrets.MASTER_USER }}
       TF_VAR_master_password: ${{ secrets.MASTER_PASSWORD }}
 
-      TF_VAR_s3_endpoint       : "http://localhost:4566"
-      TF_VAR_dynamodb_endpoint : "http://localhost:4566"
-      TF_VAR_ec2_endpoint      : "http://localhost:4566"
-      TF_VAR_ecr_endpoint      : "http://localhost:4566"
-      TF_VAR_rds_endpoint      : "http://localhost:4566"
-      TF_VAR_eks_endpoint      : "http://localhost:4566"
-      TF_VAR_kms_endpoint      : "http://localhost:4566"
-      TF_VAR_iam_endpoint      : "http://localhost:4566"
-      TF_VAR_sts_endpoint      : "http://localhost:4566"
-
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
