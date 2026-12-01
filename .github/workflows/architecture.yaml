@@ -19,7 +19,7 @@ on:
         options:
           - Dev
           - Staging
-          - Production
+          - Prod
 
 permissions:
   contents: read
