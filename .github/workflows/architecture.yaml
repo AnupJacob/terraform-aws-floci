@@ -98,7 +98,7 @@ jobs:
           PLAN_JSON="tfplan-${{ matrix.environment }}.json"
           GRAPH_DOT="graph-${{ matrix.environment }}.dot"
 
-          terraform plan -input=false -out="$PLAN_BIN"
+          terraform plan -input=false -var-file="terraform.tfvars" -out="$PLAN_BIN"
           terraform show -json "$PLAN_BIN" > "$PLAN_JSON"
           terraform graph -type=plan > "$GRAPH_DOT"
 
