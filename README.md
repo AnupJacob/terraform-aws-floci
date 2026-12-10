@@ -1,8 +1,9 @@
 # ☁️ AWS & Kubernetes Infrastructure with Terraform (`terraform-aws-floci`)
 
-![Terraform](https://shields.io)
-![AWS](https://shields.io)
-![Kubernetes](https://shields.io)
+![Terraform](https://img.shields.io/badge/Terraform-7B42BC?style=for-the-badge&logo=terraform&logoColor=white)
+![AWS](https://img.shields.io/badge/AWS-FF9900?style=for-the-badge&logo=amazonwebservices&logoColor=white)
+![Kubernetes](https://img.shields.io/badge/Kubernetes-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
 
 ## 🎯 Project Purpose
 This repository serves as a hands-on engineering showcase demonstrating end-to-end **Infrastructure-as-Code (IaC)** workflows across **AWS**, **Terraform**, and **Kubernetes**. Rather than relying on monolithic scripts, this project implements modular design, environment isolation, local Floci emulation, and automated architecture diagram generation to provision and document repeatable cloud infrastructure.
