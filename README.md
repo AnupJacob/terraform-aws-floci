@@ -5,36 +5,43 @@
 ![Kubernetes](https://shields.io)
 
 ## 🎯 Project Purpose
-This repository serves as a hands-on engineering showcase demonstrating end-to-end **Infrastructure-as-Code (IaC)** workflows across **AWS**, **Terraform**, and **Kubernetes**. Rather than relying on monolithic scripts, this project implements industry-standard modular design and environment separation to provision scalable, repeatable cloud infrastructure.
+This repository serves as a hands-on engineering showcase demonstrating end-to-end **Infrastructure-as-Code (IaC)** workflows across **AWS**, **Terraform**, and **Kubernetes**. Rather than relying on monolithic scripts, this project implements modular design, environment isolation, local Floci emulation, and automated architecture diagram generation to provision and document repeatable cloud infrastructure.
 
 ---
 
 ## 🏗️ Architectural & Engineering Highlights
-* **DRY Modular Design (`modules/`):** Abstracted core cloud resources into reusable, composable Terraform modules to minimize code duplication and simplify maintenance.
-* **Multi-Environment Isolation (`Environments/`):** Structured configurations to support isolated lifecycles (e.g., Dev, Staging, Prod) with distinct variable sets.
-* **Automated Kubernetes Orchestration:** End-to-end cluster provisioning and worker node configuration automated via Terraform.
-* **Clean Configuration Management:** Follows Terraform best practices by separating input variables (`variables.tf`), computed values (`locals.tf`), provider locks (`provider.tf`), and resource exports (`output.tf`).
+- **DRY Modular Design (`modules/`):** Abstracted core cloud resources into reusable, composable Terraform modules to minimize code duplication and simplify maintenance.
+- **Multi-Environment Isolation (`Environments/`):** Structured configurations across `Dev`, `Staging`, and `Prod`, each using its own `terraform.tfvars` file and environment-specific naming conventions.
+- **Consolidated Provider Configuration:** Standardized provider setup across environment workflows (`provider.tf`) for consistent runs against local emulated endpoints (`http://localhost:4566`).
+- **Automated Kubernetes Orchestration:** End-to-end cluster provisioning and worker node configuration automated via Terraform.
+- **Automated Architecture Diagrams:** Generates tiered environment architecture diagrams (`Security & Keys`, `Data & Storage`, `Networking & VPC`, `Compute & Containers`) via Graphviz and CI workflows triggered only for environments with active changes.
 
 ---
 
 ## 📂 Repository Structure
 ```text
 terraform-aws-floci/
-├── Environments/       # Environment-specific configurations & tfvars
-├── modules/            # Reusable Terraform infrastructure & K8s modules
-├── main.tf             # Core resource orchestration
-├── variables.tf        # Input variable definitions
-├── locals.tf           # Local expressions and naming conventions
-├── output.tf           # Exported resource attributes & cluster endpoints
-└── provider.tf         # AWS & Kubernetes provider configurations
+├── .github/
+│   └── workflows/          # CI workflows for change detection & diagram generation
+├── Environments/
+│   ├── Dev/                # Dev configuration & terraform.tfvars
+│   ├── Staging/            # Staging configuration & terraform.tfvars
+│   └── Prod/               # Production configuration & terraform.tfvars
+├── modules/                # Reusable Terraform infrastructure & K8s modules
+├── main.tf                 # Core resource orchestration
+├── variables.tf            # Input variable definitions
+├── locals.tf               # Local expressions and naming conventions
+├── output.tf               # Exported resource attributes & cluster endpoints
+└── provider.tf             # Provider configurations
 ```
 
 ---
 
 ## 🛠️ Skills & Concepts Demonstrated
 * **Cloud Architecture (AWS):** IAM roles/policies, VPC networking, security groups, and compute provisioning.
-* **Infrastructure as Code (Terraform):** Module authoring, variable parameterization, dependency management, and declarative state workflows.
+* **Infrastructure as Code (Terraform):** Module authoring, terraform.tfvars parameterization, dependency management, and declarative state workflows.
 * **Container Orchestration (Kubernetes):** Cluster bootstrapping, networking setup, and declarative workload readiness.
+* **CI/CD & Diagram Automation:** Path-filtered GitHub Actions matrix runs, pinned release binary downloads (avoiding unpinned/missing release artifacts), and Graphviz diagram rendering.
 
 ---
 
@@ -58,4 +65,8 @@ terraform plan
 
 # 4. Provision the AWS infrastructure & Kubernetes cluster
 terraform apply
+
+# 5. Tear down emulated resources
+terraform destroy
+
 ```
