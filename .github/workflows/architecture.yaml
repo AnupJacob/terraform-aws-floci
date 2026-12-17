@@ -181,6 +181,8 @@ jobs:
               "aws_s3_bucket": ("tier_data", "Data & Storage", "S3 Bucket", "#F0FFF4", "#2F855A"),
               "aws_kms_key": ("tier_sec", "Security & Keys", "KMS Key", "#FFF5F5", "#C53030"),
               "aws_secretsmanager_secret": ("tier_sec", "Security & Keys", "Secrets Manager", "#FFF5F5", "#C53030"),
+              "azurerm_redis_cache": ("tier_data", "Data & Storage", "Redis Cache", "#FFFBEB", "#B7791F"),
+
           }
 
           def safe_id(s: str) -> str:
