@@ -74,3 +74,8 @@ variable "master_password" {
   type        = string
   description = "master password for RDS cluster"
 }
+
+variable "elasticache_endpoint" {
+  type        = string
+  description = "elasticache endpoint"
+}

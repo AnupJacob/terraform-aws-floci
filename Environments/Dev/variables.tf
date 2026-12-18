@@ -91,28 +91,38 @@ variable "eks_environment_short" {
 
 variable "sts_endpoint" {
   type        = string
-  description = "STS endpoint for prod"
+  description = "STS endpoint for dev environment"
 }
 
 variable "iam_endpoint" {
   type        = string
-  description = "IAM endpoint for roles at prod"
+  description = "IAM endpoint for roles at dev"
 }
 
 variable "eks_endpoint" {
   type        = string
   default     = "http://localhost:4566"
-  description = "EKS endpoint at prod"
+  description = "EKS endpoint at dev environment"
 }
 
 variable "kms_endpoint" {
   type        = string
   default     = "http://localhost:4566"
-  description = "KMS endpoint at prod"
+  description = "KMS endpoint at dev environment"
 }
 
 variable "regions" {
   default     = ["eu-west-1", "eu-west-2"]
   type        = list(string)
   description = "Region of Infrastructure"
+}
+
+variable "name_prefix" {
+  type    = string
+  default = "riya-app"
+}
+
+variable "elasticache_endpoint" {
+  type        = string
+  description = "elasticache endpoint"
 }

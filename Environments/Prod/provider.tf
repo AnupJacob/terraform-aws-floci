@@ -34,6 +34,8 @@ provider "aws" {
     iam      = var.iam_endpoint
     kms      = var.kms_endpoint
     eks      = var.eks_endpoint
+    elasticache = var.elasticache_endpoint
+
   }
 }
 

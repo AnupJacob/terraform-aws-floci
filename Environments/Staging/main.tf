@@ -9,6 +9,7 @@ module "staging_infrastructure" {
   master_password       = var.master_password
   master_user           = var.master_user
   eks_environment_short = var.eks_environment_short
+  name_prefix           = var.name_prefix
 }
 
 resource "aws_s3_bucket" "my_s3_bucket" {
