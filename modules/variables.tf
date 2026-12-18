@@ -63,3 +63,35 @@ variable "eks_environment_short" {
   default     = "dev"
   description = "Staging environment short string for EKS cluster for length limit fix"
 }
+
+variable "tags" {
+  type        = map(string)
+  description = "Resource tags"
+  default     = {}
+}
+
+variable "name_prefix" {
+  type        = string
+  description = "Short prefix for naming resources"
+}
+
+variable "redis_node_type" {
+  type    = string
+  default = "cache.t4g.micro"
+}
+
+variable "redis_num_cache_clusters" {
+  type    = number
+  default = 1
+}
+
+variable "temp_upload_expiration_days" {
+  type    = number
+  default = 7
+}
+
+variable "redis_engine_version" {
+  type        = string
+  description = "Redis engine version"
+  default     = "7.1"
+}

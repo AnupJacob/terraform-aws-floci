@@ -9,6 +9,19 @@ module "dev_infrastructure" {
   master_password       = var.master_password
   master_user           = var.master_user
   eks_environment_short = var.eks_environment_short
+
+  #Storage
+  storage_account_tier     = "Standard"
+  storage_replication_type = "GRS"
+  redis_capacity           = 1
+  redis_family             = "C"
+  redis_sku_name           = "Standard"
+
+  tags = {
+    Environment = var.environments
+    ManagedBy   = "Terraform"
+  }
+  name_prefix = var.name_prefix
 }
 
 resource "aws_s3_bucket" "my_s3_bucket" {
