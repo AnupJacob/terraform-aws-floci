@@ -121,3 +121,8 @@ variable "name_prefix" {
   type    = string
   default = "riya-app"
 }
+
+variable "elasticache_endpoint" {
+  type        = string
+  description = "elasticache endpoint"
+}
