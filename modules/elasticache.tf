@@ -26,7 +26,7 @@ resource "aws_elasticache_subnet_group" "redis" {
 resource "aws_elasticache_replication_group" "mobile_cache" {
   for_each                      = toset(var.regions)
   replication_group_id          = replace("${var.environments[0]}-redis-${each.key}", "_", "-")
-  replication_group_description = "Mobile cache for ${var.environments[0]} in ${each.key}"
+  description = "Mobile cache for ${var.environments[0]} in ${each.key}"
   engine                        = "redis"
   engine_version                = var.redis_engine_version
   node_type                     = var.redis_node_type
