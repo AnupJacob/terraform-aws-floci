@@ -10,15 +10,8 @@ module "dev_infrastructure" {
   master_user           = var.master_user
   eks_environment_short = var.eks_environment_short
 
-  #Storage
-  storage_account_tier     = "Standard"
-  storage_replication_type = "GRS"
-  redis_capacity           = 1
-  redis_family             = "C"
-  redis_sku_name           = "Standard"
-
   tags = {
-    Environment = var.environments
+    Environment = var.environments[0]
     ManagedBy   = "Terraform"
   }
   name_prefix = var.name_prefix
