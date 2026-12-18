@@ -18,7 +18,7 @@ variable "bucket_name" {
 variable "infrastructure" {
   default     = "Terraform"
   type        = string
-  description = "Specification for identification if made via terraform config no not"
+  description = "Specification for identification if made via terraform config or not"
 }
 
 variable "instance_count" {

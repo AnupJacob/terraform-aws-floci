@@ -29,5 +29,6 @@ provider "aws" {
     dynamodb = var.dynamodb_endpoint
     ec2      = var.ec2_endpoint
     ecr      = var.ecr_endpoint
+    elasticache = var.elasticache_endpoint
   }
 }
