@@ -24,19 +24,19 @@ resource "aws_elasticache_subnet_group" "redis" {
 }
 
 resource "aws_elasticache_replication_group" "mobile_cache" {
-  for_each                   = toset(var.regions)
-  replication_group_id       = replace("${var.environments[0]}-redis-${each.key}", "_", "-")
-  replication_group_description                = "Mobile cache for ${var.environments[0]} in ${each.key}"
-  engine                     = "redis"
-  engine_version             = var.redis_engine_version
-  node_type                  = var.redis_node_type
-  num_cache_clusters         = var.redis_num_cache_clusters
-  automatic_failover_enabled = var.environments[0] == "prod" ? true : false
-  multi_az_enabled           = var.environments[0] == "prod" ? true : false
-  subnet_group_name          = aws_elasticache_subnet_group.redis[each.key].name
-  security_group_ids         = [aws_security_group.redis[each.key].id]
-  at_rest_encryption_enabled = true
-  transit_encryption_enabled = true
+  for_each                      = toset(var.regions)
+  replication_group_id          = replace("${var.environments[0]}-redis-${each.key}", "_", "-")
+  replication_group_description = "Mobile cache for ${var.environments[0]} in ${each.key}"
+  engine                        = "redis"
+  engine_version                = var.redis_engine_version
+  node_type                     = var.redis_node_type
+  num_cache_clusters            = var.redis_num_cache_clusters
+  automatic_failover_enabled    = var.environments[0] == "prod" ? true : false
+  multi_az_enabled              = var.environments[0] == "prod" ? true : false
+  subnet_group_name             = aws_elasticache_subnet_group.redis[each.key].name
+  security_group_ids            = [aws_security_group.redis[each.key].id]
+  at_rest_encryption_enabled    = true
+  transit_encryption_enabled    = true
 
   tags = {
     Infrastructure = var.infrastructure

@@ -36,12 +36,12 @@ output "eks_cluster_certificate_authority_data" {
 
 output "vpc_ids" {
   description = "VPC ids"
-  value = { for k, v in aws_vpc.my_floci_vpc : k => v.id }
+  value       = { for k, v in aws_vpc.my_floci_vpc : k => v.id }
 }
 
 output "private_subnet_ids" {
   description = "Private subnet ids"
-  value = { for k, v in aws_subnet.my_floci_private_subnet : k => v.id }
+  value       = { for k, v in aws_subnet.my_floci_private_subnet : k => v.id }
 }
 
 output "redis_replication_group_ids" {

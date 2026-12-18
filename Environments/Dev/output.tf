@@ -23,17 +23,17 @@ output "eks_cluster_name" {
 }
 
 output "dev_redis_replication_group_ids" {
-  value       = module.dev_infrastructure.redis_replication_group_ids
+  value = module.dev_infrastructure.redis_replication_group_ids
 }
 
 output "dev_redis_primary_endpoints" {
-  value       = module.dev_infrastructure.redis_primary_endpoints
+  value = module.dev_infrastructure.redis_primary_endpoints
 }
 
 output "dev_redis_reader_endpoints" {
-  value       = module.dev_infrastructure.redis_reader_endpoints
+  value = module.dev_infrastructure.redis_reader_endpoints
 }
 
 output "dev_redis_security_group_ids" {
-  value       = module.dev_infrastructure.redis_security_group_ids
+  value = module.dev_infrastructure.redis_security_group_ids
 }
